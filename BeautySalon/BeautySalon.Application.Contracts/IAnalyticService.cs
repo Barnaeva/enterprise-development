@@ -19,6 +19,7 @@ public interface IAnalyticService
     /// Получает свободные окошки для выбранного мастера
     /// </summary>
     /// <param name="masterId">Id мастера</param>
+    /// <param name="date">Дата</param>
     /// <returns>Список окошек</returns>
     public Task<IList<FreeSlotDto>?> GetFreeSlotsForSelectedMaster(int masterId, DateOnly? date = null);
 
