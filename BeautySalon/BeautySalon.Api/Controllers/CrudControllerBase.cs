@@ -74,6 +74,7 @@ public abstract class CrudControllerBase<TDto, TCreateUpdateDto, TKey>(
     [HttpPost]
     [ProducesResponseType(201)]
     [ProducesResponseType(400)]
+    [ProducesResponseType(404)]
     [ProducesResponseType(500)]
     public async Task<ActionResult<TDto>> Create(TCreateUpdateDto dto)
     {
@@ -81,7 +82,15 @@ public abstract class CrudControllerBase<TDto, TCreateUpdateDto, TKey>(
         {
             var result = await applicationService.Create(dto);
 
-            return CreatedAtAction(nameof(Create), result);
+            return StatusCode(201, result);
+        }
+        catch (KeyNotFoundException ex)
+        {
+            return NotFound(ex.Message);
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(ex.Message);
         }
         catch (Exception ex)
         {
@@ -98,6 +107,7 @@ public abstract class CrudControllerBase<TDto, TCreateUpdateDto, TKey>(
     /// <returns>Обновленная сущность</returns>
     [HttpPut("{id}")]
     [ProducesResponseType(200)]
+    [ProducesResponseType(400)]
     [ProducesResponseType(404)]
     [ProducesResponseType(500)]
     public async Task<ActionResult<TDto>> Update(TKey id, TCreateUpdateDto dto)
@@ -106,10 +116,15 @@ public abstract class CrudControllerBase<TDto, TCreateUpdateDto, TKey>(
         {
             var result = await applicationService.Update(dto, id);
 
-            if (result == null)
-                return NotFound();
-
             return Ok(result);
+        }
+        catch (KeyNotFoundException ex)
+        {
+            return NotFound(ex.Message);
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(ex.Message);
         }
         catch (Exception ex)
         {
