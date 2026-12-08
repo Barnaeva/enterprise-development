@@ -1,22 +1,25 @@
-using Scalar.AspNetCore;
+using BeautySalon.Application.Contracts;
+using BeautySalon.Application.Contracts.Appointments;
+using BeautySalon.Application.Contracts.Clients;
+using BeautySalon.Application.Contracts.Masters;
+using BeautySalon.Application.Contracts.Services;
+using BeautySalon.Application.Services;
 using BeautySalon.Domain;
 using BeautySalon.Domain.Entities;
 using BeautySalon.Infrastructure.EfCore;
 using BeautySalon.Infrastructure.EfCore.Repositories;
-using BeautySalon.Application.Contracts;
-using BeautySalon.Application.Contracts.Clients;
-using BeautySalon.Application.Contracts.Masters;
-using BeautySalon.Application.Contracts.Services;
-using BeautySalon.Application.Contracts.Appointments;
-using BeautySalon.Application.Services;
+using BeautySalon.Infrastructure.RabbitMq;
 using BeautySalon.ServiceDefaults;
 using Microsoft.EntityFrameworkCore;
+using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.AddServiceDefaults();
 
 builder.AddMySqlDbContext<BeautySalonDbContext>("MySQL", settings => settings.ServerVersion = "8.0.36-mysql");
+
+builder.AddRabbitMQClient("beautysalon-rabbitmq");
 
 // Add services to the container.
 builder.Services.AddTransient<IRepository<Client, int>, ClientEfCoreRepository>();
@@ -31,6 +34,12 @@ builder.Services.AddScoped<IAppointmentService, AppointmentService>();
 builder.Services.AddScoped<IApplicationService<AppointmentDto, AppointmentCreateUpdateDto, int>>(sp => sp.GetRequiredService<IAppointmentService>());
 
 builder.Services.AddScoped<IAnalyticService, AnalyticService>();
+
+builder.Services.AddOptions<RabbitMqConsumerOptions>()
+    .BindConfiguration(RabbitMqConsumerOptions.SectionName)
+    .ValidateDataAnnotations()
+    .ValidateOnStart();
+builder.Services.AddHostedService<BeautySalonRabbitMqConsumer>();
 
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
