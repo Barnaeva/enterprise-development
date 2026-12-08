@@ -27,7 +27,8 @@ builder.Services.AddTransient<IRepository<Appointment, int>, AppointmentEfCoreRe
 builder.Services.AddScoped<IApplicationService<ClientDto, ClientCreateUpdateDto, int>, ClientService>();
 builder.Services.AddScoped<IApplicationService<MasterDto, MasterCreateUpdateDto, int>, MasterService>();
 builder.Services.AddScoped<IApplicationService<ServiceDto, ServiceCreateUpdateDto, int>, ServiceService>();
-builder.Services.AddScoped<IApplicationService<AppointmentDto, AppointmentCreateUpdateDto, int>, AppointmentService>();
+builder.Services.AddScoped<IAppointmentService, AppointmentService>();
+builder.Services.AddScoped<IApplicationService<AppointmentDto, AppointmentCreateUpdateDto, int>>(sp => sp.GetRequiredService<IAppointmentService>());
 
 builder.Services.AddScoped<IAnalyticService, AnalyticService>();
 

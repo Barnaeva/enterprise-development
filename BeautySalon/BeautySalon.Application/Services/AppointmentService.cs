@@ -1,5 +1,4 @@
-﻿using BeautySalon.Application.Contracts;
-using BeautySalon.Application.Contracts.Appointments;
+﻿using BeautySalon.Application.Contracts.Appointments;
 using BeautySalon.Domain;
 using BeautySalon.Domain.Entities;
 
@@ -15,7 +14,7 @@ namespace BeautySalon.Application.Services;
 public class AppointmentService(IRepository<Appointment, int> appointmentRepository,
     IRepository<Client, int> clientRepository,
     IRepository<Service, int> serviceRepository,
-    IRepository<Master, int> masterRepository) : IApplicationService<AppointmentDto, AppointmentCreateUpdateDto, int>
+    IRepository<Master, int> masterRepository) : IAppointmentService
 {
     /// <inheritdoc/>
     public async Task<AppointmentDto> Create(AppointmentCreateUpdateDto dto)
@@ -76,5 +75,27 @@ public class AppointmentService(IRepository<Appointment, int> appointmentReposit
 
         var result = await appointmentRepository.Update(appointment);
         return Mapper.Map(result);
+    }
+
+    /// <inheritdoc/>
+    public async Task<int> ReceiveAppointments(IList<AppointmentCreateUpdateDto> appointments, CancellationToken cancellationToken)
+    {
+        var saved = 0;
+        foreach (var dto in appointments)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            var client = await clientRepository.Read(dto.ClientId);
+            var service = await serviceRepository.Read(dto.ServiceId);
+            var master = await masterRepository.Read(dto.MasterId);
+
+            if (client == null || service == null || master == null)
+                continue;
+
+            await appointmentRepository.Create(Mapper.Map(dto, client, service, master));
+            saved++;
+        }
+
+        return saved;
     }
 }
